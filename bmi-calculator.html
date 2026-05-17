@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI Kalkulator | ИМТ Калькулятор</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --text: #f0f4ff;
+    --text2: #8fa3bf;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --good: #10b981;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(0,212,255,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(124,58,237,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(16,185,129,0.03) 0%, transparent 60%);
+    animation: bgMove 15s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes bgMove {
+    0% { transform: translate(0,0) rotate(0deg); }
+    100% { transform: translate(2%,2%) rotate(3deg); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeDown 0.8s ease;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #ffffff 0%, #00d4ff 50%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .header p {
+    color: var(--text2);
+    font-size: 15px;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Language toggle */
+  .lang-toggle {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 36px;
+    animation: fadeDown 0.8s ease 0.1s both;
+  }
+
+  .lang-btn-wrap {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .lang-btn {
+    padding: 10px 28px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    background: transparent;
+    color: var(--text2);
+  }
+
+  .lang-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.8s ease 0.2s both;
+    transition: border-color 0.3s;
+  }
+
+  .card:hover { border-color: rgba(0,212,255,0.2); }
+
+  .card-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(0,212,255,0.3), transparent);
+  }
+
+  /* Gender */
+  .gender-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .gender-btn {
+    padding: 18px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    color: var(--text2);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .gender-btn .icon { font-size: 28px; }
+
+  .gender-btn.active {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.08);
+    color: var(--text);
+    box-shadow: 0 0 20px rgba(0,212,255,0.15);
+  }
+
+  .gender-btn:hover:not(.active) { border-color: rgba(0,212,255,0.3); }
+
+  /* Inputs */
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .inputs-grid { grid-template-columns: 1fr; }
+  }
+
+  .input-group { display: flex; flex-direction: column; gap: 8px; }
+
+  .input-label {
+    font-size: 12px;
+    color: var(--text2);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-field {
+    width: 100%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 50px 14px 16px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    outline: none;
+    transition: all 0.3s;
+    -moz-appearance: textfield;
+  }
+
+  .input-field::-webkit-outer-spin-button,
+  .input-field::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .input-field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(0,212,255,0.1);
+  }
+
+  .input-unit {
+    position: absolute;
+    right: 14px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    pointer-events: none;
+  }
+
+  /* Slider */
+  .slider-wrap {
+    margin-top: 8px;
+  }
+
+  input[type=range] {
+    width: 100%;
+    height: 4px;
+    border-radius: 100px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(0,212,255,0.5);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  /* Calculate button */
+  .calc-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .calc-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transition: left 0.5s;
+  }
+
+  .calc-btn:hover::before { left: 100%; }
+  .calc-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,212,255,0.3); }
+  .calc-btn:active { transform: translateY(0); }
+
+  /* Result */
+  .result-card {
+    display: none;
+    animation: fadeUp 0.6s ease;
+  }
+
+  .result-card.show { display: block; }
+
+  .bmi-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .bmi-number-wrap { display: flex; flex-direction: column; }
+
+  .bmi-number {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1;
+    transition: all 0.5s ease;
+  }
+
+  .bmi-category {
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+
+  .bmi-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  .ideal-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 160px;
+  }
+
+  .ideal-label {
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .ideal-value {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent3);
+  }
+
+  .ideal-unit { font-size: 12px; color: var(--text2); }
+
+  /* Visual scale */
+  .scale-wrap { margin-bottom: 28px; }
+
+  .scale-bar {
+    height: 12px;
+    border-radius: 100px;
+    background: linear-gradient(to right, #3b82f6, #10b981, #f59e0b, #ef4444, #7c3aed);
+    position: relative;
+    margin-bottom: 8px;
+    overflow: visible;
+  }
+
+  .scale-pointer {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px;
+    height: 22px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--bg), 0 0 20px rgba(255,255,255,0.5);
+    transition: left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text2);
+    letter-spacing: 0.5px;
+  }
+
+  .scale-labels span { text-align: center; }
+
+  /* Recommendations */
+  .recs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 500px) {
+    .recs-grid { grid-template-columns: 1fr; }
+  }
+
+  .rec-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    transition: all 0.3s;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .rec-item:hover {
+    border-color: rgba(0,212,255,0.2);
+    transform: translateY(-2px);
+  }
+
+  .rec-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    background: var(--surface);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rec-text { font-size: 13px; line-height: 1.5; color: var(--text2); }
+  .rec-text strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 14px; }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 500px) {
+    .stats-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  .stat-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .stat-lbl { font-size: 11px; color: var(--text2); letter-spacing: 0.5px; }
+
+  /* Colors */
+  .color-blue { color: #3b82f6; }
+  .color-green { color: #10b981; }
+  .color-yellow { color: #f59e0b; }
+  .color-orange { color: #f97316; }
+  .color-red { color: #ef4444; }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    color: var(--text2);
+    font-size: 12px;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-badge">⚡ Online Kalkulator</div>
+    <h1 id="title">BMI / ИМТ<br>Kalkulator</h1>
+    <p id="subtitle">Tana vazn indeksingizni hisoblang va shaxsiy tavsiyalar oling</p>
+  </div>
+
+  <!-- Language toggle -->
+  <div class="lang-toggle">
+    <div class="lang-btn-wrap">
+      <button class="lang-btn active" onclick="setLang('uz')">🇺🇿 O'zbek</button>
+      <button class="lang-btn" onclick="setLang('ru')">🇷🇺 Русский</button>
+    </div>
+  </div>
+
+  <!-- Input Card -->
+  <div class="card">
+    <div class="card-title" id="lbl-personal">Shaxsiy ma'lumotlar</div>
+
+    <!-- Gender -->
+    <div class="gender-row">
+      <button class="gender-btn active" id="btn-male" onclick="setGender('male')">
+        <span class="icon">👨</span>
+        <span id="lbl-male">Erkak</span>
+      </button>
+      <button class="gender-btn" id="btn-female" onclick="setGender('female')">
+        <span class="icon">👩</span>
+        <span id="lbl-female">Ayol</span>
+      </button>
+    </div>
+
+    <!-- Inputs -->
+    <div class="inputs-grid">
+      <div class="input-group">
+        <label class="input-label" id="lbl-age">Yosh</label>
+        <div class="input-wrap">
+          <input class="input-field" type="number" id="age" value="25" min="5" max="100">
+          <span class="input-unit" id="unit-age">YIL</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="age-range" min="5" max="100" value="25" oninput="syncInput('age','age-range')">
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label" id="lbl-height">Bo'y</label>
+        <div class="input-wrap">
+          <input class="input-field" type="number" id="height" value="170" min="100" max="250">
+          <span class="input-unit">SM</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="height-range" min="100" max="250" value="170" oninput="syncInput('height','height-range')">
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label" id="lbl-weight">Vazn</label>
+        <div class="input-wrap">
+          <input class="input-field" type="number" id="weight" value="70" min="20" max="300">
+          <span class="input-unit">KG</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="weight-range" min="20" max="300" value="70" oninput="syncInput('weight','weight-range')">
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()" id="calc-btn">HISOBLASH →</button>
+  </div>
+
+  <!-- Result Card -->
+  <div class="card result-card" id="result-card">
+    <div class="card-title" id="lbl-result">Natija</div>
+
+    <!-- BMI Display -->
+    <div class="bmi-display">
+      <div class="bmi-number-wrap">
+        <div class="bmi-number" id="bmi-number">--</div>
+        <div class="bmi-category" id="bmi-category"></div>
+        <div class="bmi-sub" id="bmi-sub"></div>
+      </div>
+      <div class="ideal-wrap">
+        <div class="ideal-label" id="lbl-ideal">Ideal vazn</div>
+        <div class="ideal-value" id="ideal-value">--</div>
+        <div class="ideal-unit">kg</div>
+      </div>
+    </div>
+
+    <!-- Scale -->
+    <div class="scale-wrap">
+      <div class="scale-bar">
+        <div class="scale-pointer" id="scale-pointer" style="left:50%"></div>
+      </div>
+      <div class="scale-labels">
+        <span id="sc1">Kam</span>
+        <span id="sc2">Me'yor</span>
+        <span id="sc3">Ortiqcha</span>
+        <span id="sc4">Semizlik</span>
+        <span id="sc5">Juda og'ir</span>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-val" id="stat-diff" style="color:#10b981">--</div>
+        <div class="stat-lbl" id="lbl-diff">Farq (kg)</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" id="stat-bmi">--</div>
+        <div class="stat-lbl">BMI</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" id="stat-bmi-range">18.5–25</div>
+        <div class="stat-lbl" id="lbl-normal">Me'yor diapazoni</div>
+      </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="card-title" id="lbl-recs" style="margin-top:8px">Tavsiyalar</div>
+    <div class="recs-grid" id="recs-grid"></div>
+  </div>
+
+  <div class="footer" id="footer-txt">© 2024 BMI Kalkulator · Tibbiy maslahat emas</div>
+</div>
+
+<script>
+let currentLang = 'uz';
+let currentGender = 'male';
+
+const T = {
+  uz: {
+    title: 'BMI Kalkulator',
+    subtitle: 'Tana vazn indeksingizni hisoblang va shaxsiy tavsiyalar oling',
+    personal: 'Shaxsiy ma\'lumotlar',
+    male: 'Erkak',
+    female: 'Ayol',
+    age: 'Yosh',
+    ageUnit: 'YIL',
+    height: 'Bo\'y',
+    weight: 'Vazn',
+    calcBtn: 'HISOBLASH →',
+    result: 'Natija',
+    ideal: 'Ideal vazn',
+    diff: 'Farq (kg)',
+    normal: 'Me\'yor diapazoni',
+    recs: 'Tavsiyalar',
+    footer: '© 2024 BMI Kalkulator · Tibbiy maslahat emas',
+    sc: ['Kam', 'Me\'yor', 'Ortiqcha', 'Semizlik', 'Juda og\'ir'],
+    cats: {
+      under: { name: '🔵 Kam vazn', color: '#3b82f6', sub: 'BMI 18.5 dan past' },
+      normal: { name: '🟢 Me\'yor', color: '#10b981', sub: 'BMI 18.5 – 24.9' },
+      over: { name: '🟡 Ortiqcha vazn', color: '#f59e0b', sub: 'BMI 25 – 29.9' },
+      obese1: { name: '🟠 Semizlik I', color: '#f97316', sub: 'BMI 30 – 34.9' },
+      obese2: { name: '🔴 Semizlik II', color: '#ef4444', sub: 'BMI 35 – 39.9' },
+      obese3: { name: '🟣 Semizlik III', color: '#7c3aed', sub: 'BMI 40+' },
+    },
+    recs: {
+      under: [
+        { icon: '🥗', title: 'Ko\'proq kaloriya', text: 'Kuniga 500–700 kaloriya qo\'shing. Protein, yog\' va uglevodlarga boy oziq-ovqat iste\'mol qiling.' },
+        { icon: '🏋️', title: 'Kuch mashqlari', text: 'Vazn ko\'tarish va kuch mashqlari muskullar rivojlanishiga yordam beradi.' },
+        { icon: '🥜', title: 'Yong\'oq va meva', text: 'Yong\'oq, avokado, banana va quritilgan mevalar kaloriyaga boy foydali oziqlar.' },
+        { icon: '🩺', title: 'Shifokor maslahat', text: 'Kam vazn sababini aniqlash uchun shifokorga murojaat qiling.' },
+      ],
+      normal: [
+        { icon: '✅', title: 'Zo\'r natija!', text: 'Vazningiz me\'yorda. Sog\'lom turmush tarzini saqlab boring.' },
+        { icon: '🏃', title: 'Faol bo\'ling', text: 'Haftasiga 150 daqiqa o\'rtacha intensivlikdagi jismoniy faollik tavsiya etiladi.' },
+        { icon: '🥦', title: 'Muvozanatli ovqat', text: 'Sabzavot, meva, don va protein manbalarini teng iste\'mol qiling.' },
+        { icon: '💧', title: 'Suv iching', text: 'Kuniga 2 litr suv ichish modda almashuvini yaxshilaydi.' },
+      ],
+      over: [
+        { icon: '🏃', title: 'Harakat qiling', text: 'Kuniga 30-45 daqiqa yurish yoki velosiped sayr qilish foydali.' },
+        { icon: '🥗', title: 'Kaloriyani kamaytiring', text: 'Kuniga 300-500 kaloriya kamroq iste\'mol qilish asta-sekin vazn yo\'qotishga olib keladi.' },
+        { icon: '🚫', title: 'Fast food\'dan saqlaning', text: 'Tez ovqat, shirinliklar va gazli ichimliklarni cheklang.' },
+        { icon: '😴', title: 'Yaxshi uhlang', text: 'Kuniga 7-8 soat uxlash vazn nazoratida muhim rol o\'ynaydi.' },
+      ],
+      obese: [
+        { icon: '🩺', title: 'Shifokor maslahat', text: 'Semizlik darajangizga qarab tibbiy tekshiruvdan o\'ting va shifokor nazoratida vazn yo\'qoting.' },
+        { icon: '🏊', title: 'Suv sporti', text: 'Suzish va suv aerobikasi bo\'g\'imga yuk tushirmasdan kaloriya yoqadi.' },
+        { icon: '🥗', title: 'Dieta', text: 'Past kaloriyali, tolaga boy ovqatlar iste\'mol qiling. Parhezchi maslahatini oling.' },
+        { icon: '📊', title: 'Vazn kuzating', text: 'Har hafta vazningizni o\'lchab, hisobini yuring. Maqsad: oyiga 2-4 kg.' },
+      ],
+    }
+  },
+  ru: {
+    title: 'ИМТ Калькулятор',
+    subtitle: 'Рассчитайте индекс массы тела и получите персональные рекомендации',
+    personal: 'Личные данные',
+    male: 'Мужчина',
+    female: 'Женщина',
+    age: 'Возраст',
+    ageUnit: 'ЛЕТ',
+    height: 'Рост',
+    weight: 'Вес',
+    calcBtn: 'РАССЧИТАТЬ →',
+    result: 'Результат',
+    ideal: 'Идеальный вес',
+    diff: 'Разница (кг)',
+    normal: 'Норма',
+    recs: 'Рекомендации',
+    footer: '© 2024 ИМТ Калькулятор · Не является медицинской консультацией',
+    sc: ['Дефицит', 'Норма', 'Избыток', 'Ожирение', 'Тяжело'],
+    cats: {
+      under: { name: '🔵 Дефицит веса', color: '#3b82f6', sub: 'ИМТ ниже 18.5' },
+      normal: { name: '🟢 Норма', color: '#10b981', sub: 'ИМТ 18.5 – 24.9' },
+      over: { name: '🟡 Избыточный вес', color: '#f59e0b', sub: 'ИМТ 25 – 29.9' },
+      obese1: { name: '🟠 Ожирение I', color: '#f97316', sub: 'ИМТ 30 – 34.9' },
+      obese2: { name: '🔴 Ожирение II', color: '#ef4444', sub: 'ИМТ 35 – 39.9' },
+      obese3: { name: '🟣 Ожирение III', color: '#7c3aed', sub: 'ИМТ 40+' },
+    },
+    recs: {
+      under: [
+        { icon: '🥗', title: 'Больше калорий', text: 'Добавьте 500–700 калорий в день. Употребляйте продукты, богатые белком, жирами и углеводами.' },
+        { icon: '🏋️', title: 'Силовые тренировки', text: 'Упражнения с весом помогают наращивать мышечную массу.' },
+        { icon: '🥜', title: 'Орехи и фрукты', text: 'Орехи, авокадо, бананы и сухофрукты — калорийные полезные продукты.' },
+        { icon: '🩺', title: 'Консультация врача', text: 'Обратитесь к врачу для выяснения причин дефицита веса.' },
+      ],
+      normal: [
+        { icon: '✅', title: 'Отличный результат!', text: 'Ваш вес в норме. Поддерживайте здоровый образ жизни.' },
+        { icon: '🏃', title: 'Оставайтесь активными', text: 'Рекомендуется 150 минут умеренной физической активности в неделю.' },
+        { icon: '🥦', title: 'Сбалансированное питание', text: 'Употребляйте овощи, фрукты, злаки и белковые продукты в равных долях.' },
+        { icon: '💧', title: 'Пейте воду', text: '2 литра воды в день улучшают обмен веществ.' },
+      ],
+      over: [
+        { icon: '🏃', title: 'Двигайтесь', text: '30-45 минут ходьбы или езды на велосипеде ежедневно будет полезно.' },
+        { icon: '🥗', title: 'Снижайте калории', text: 'Употребление на 300-500 калорий меньше в день приведёт к постепенной потере веса.' },
+        { icon: '🚫', title: 'Избегайте фастфуда', text: 'Ограничьте фастфуд, сладости и газированные напитки.' },
+        { icon: '😴', title: 'Хорошо спите', text: '7-8 часов сна в сутки играют важную роль в контроле веса.' },
+      ],
+      obese: [
+        { icon: '🩺', title: 'Консультация врача', text: 'Пройдите медицинское обследование и снижайте вес под наблюдением врача.' },
+        { icon: '🏊', title: 'Плавание', text: 'Плавание и водная аэробика сжигают калории без нагрузки на суставы.' },
+        { icon: '🥗', title: 'Диета', text: 'Употребляйте низкокалорийные продукты, богатые клетчаткой. Обратитесь к диетологу.' },
+        { icon: '📊', title: 'Контроль веса', text: 'Взвешивайтесь каждую неделю. Цель: 2-4 кг в месяц.' },
+      ],
+    }
+  }
+};
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  applyLang();
+}
+
+function applyLang() {
+  const t = T[currentLang];
+  document.getElementById('title').innerHTML = currentLang === 'uz' ? 'BMI / ИМТ<br>Kalkulator' : 'ИМТ / BMI<br>Калькулятор';
+  document.getElementById('subtitle').textContent = t.subtitle;
+  document.getElementById('lbl-personal').childNodes[0].textContent = t.personal;
+  document.getElementById('lbl-male').textContent = t.male;
+  document.getElementById('lbl-female').textContent = t.female;
+  document.getElementById('lbl-age').textContent = t.age;
+  document.getElementById('unit-age').textContent = t.ageUnit;
+  document.getElementById('lbl-height').textContent = t.height;
+  document.getElementById('lbl-weight').textContent = t.weight;
+  document.getElementById('calc-btn').textContent = t.calcBtn;
+  document.getElementById('lbl-result').childNodes[0].textContent = t.result;
+  document.getElementById('lbl-ideal').textContent = t.ideal;
+  document.getElementById('lbl-diff').textContent = t.diff;
+  document.getElementById('lbl-normal').textContent = t.normal;
+  document.getElementById('footer-txt').textContent = t.footer;
+  const sc = t.sc;
+  ['sc1','sc2','sc3','sc4','sc5'].forEach((id,i) => { const el = document.getElementById(id); if(el) el.textContent = sc[i]; });
+  // re-render result if visible
+  const rc = document.getElementById('result-card');
+  if (rc.classList.contains('show')) calculate();
+}
+
+function setGender(g) {
+  currentGender = g;
+  document.getElementById('btn-male').classList.toggle('active', g === 'male');
+  document.getElementById('btn-female').classList.toggle('active', g === 'female');
+}
+
+function syncInput(inputId, rangeId) {
+  document.getElementById(inputId).value = document.getElementById(rangeId).value;
+}
+
+document.getElementById('age').addEventListener('input', function() {
+  document.getElementById('age-range').value = this.value;
+});
+document.getElementById('height').addEventListener('input', function() {
+  document.getElementById('height-range').value = this.value;
+});
+document.getElementById('weight').addEventListener('input', function() {
+  document.getElementById('weight-range').value = this.value;
+});
+
+function calculate() {
+  const age = parseInt(document.getElementById('age').value) || 25;
+  const height = parseFloat(document.getElementById('height').value) || 170;
+  const weight = parseFloat(document.getElementById('weight').value) || 70;
+
+  const hm = height / 100;
+  const bmi = weight / (hm * hm);
+  const bmiRounded = Math.round(bmi * 10) / 10;
+
+  // Ideal weight (Devine formula adjusted)
+  let ideal;
+  if (currentGender === 'male') {
+    ideal = 50 + 0.91 * (height - 152.4);
+  } else {
+    ideal = 45.5 + 0.91 * (height - 152.4);
+  }
+  ideal = Math.max(40, Math.round(ideal));
+  const idealMin = ideal - 3;
+  const idealMax = ideal + 5;
+
+  const diff = weight - ideal;
+  const diffStr = diff > 0 ? '+' + diff.toFixed(1) : diff.toFixed(1);
+
+  const t = T[currentLang];
+  let cat, recKey, pointerPct;
+
+  if (bmi < 18.5) {
+    cat = t.cats.under; recKey = 'under'; pointerPct = Math.max(2, (bmi / 18.5) * 20);
+  } else if (bmi < 25) {
+    cat = t.cats.normal; recKey = 'normal'; pointerPct = 20 + ((bmi - 18.5) / 6.5) * 20;
+  } else if (bmi < 30) {
+    cat = t.cats.over; recKey = 'over'; pointerPct = 40 + ((bmi - 25) / 5) * 20;
+  } else if (bmi < 35) {
+    cat = t.cats.obese1; recKey = 'obese'; pointerPct = 60 + ((bmi - 30) / 5) * 15;
+  } else if (bmi < 40) {
+    cat = t.cats.obese2; recKey = 'obese'; pointerPct = 75 + ((bmi - 35) / 5) * 15;
+  } else {
+    cat = t.cats.obese3; recKey = 'obese'; pointerPct = Math.min(97, 90 + (bmi - 40) / 5 * 7);
+  }
+
+  // Animate BMI number
+  const bmiEl = document.getElementById('bmi-number');
+  bmiEl.style.color = cat.color;
+  animateNumber(bmiEl, bmiRounded);
+
+  document.getElementById('bmi-category').textContent = cat.name;
+  document.getElementById('bmi-category').style.color = cat.color;
+  document.getElementById('bmi-sub').textContent = cat.sub;
+
+  document.getElementById('ideal-value').textContent = idealMin + '–' + idealMax;
+  document.getElementById('stat-diff').textContent = diffStr + ' kg';
+  document.getElementById('stat-diff').style.color = diff > 5 ? '#ef4444' : diff < -3 ? '#3b82f6' : '#10b981';
+  document.getElementById('stat-bmi').textContent = bmiRounded;
+  document.getElementById('stat-bmi').style.color = cat.color;
+
+  // Scale pointer
+  setTimeout(() => {
+    document.getElementById('scale-pointer').style.left = pointerPct + '%';
+  }, 100);
+
+  // Recommendations
+  const recs = t.recs[recKey];
+  const grid = document.getElementById('recs-grid');
+  grid.innerHTML = recs.map((r, i) => `
+    <div class="rec-item" style="animation-delay:${i * 0.1}s">
+      <div class="rec-icon">${r.icon}</div>
+      <div class="rec-text"><strong>${r.title}</strong>${r.text}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('lbl-recs').childNodes[0].textContent = t.recs !== undefined ? 
+    (currentLang === 'uz' ? 'Tavsiyalar' : 'Рекомендации') : 'Tavsiyalar';
+
+  // Show result
+  const rc = document.getElementById('result-card');
+  rc.classList.add('show');
+  rc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function animateNumber(el, target) {
+  const start = parseFloat(el.textContent) || 0;
+  const duration = 800;
+  const startTime = performance.now();
+  function update(now) {
+    const p = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = (start + (target - start) * ease).toFixed(1);
+    if (p < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+</script>
+</body>
+</html>
